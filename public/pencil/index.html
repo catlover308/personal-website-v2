@@ -64,7 +64,7 @@
 
   // ---- Puppet: a tiny 3D scene drawn on a canvas ----
   // World frame = the iPad's glass: +x = screen right, +y = screen down (toward you), +z = up off the glass.
-  // The camera sits where your eyes are: in front of the bottom edge, looking down at the iPad.
+  // The camera looks straight down at the glass, the way you see the screen, so the mini iPad matches your screen 1:1.
   const pose={alt:rad(55),az:rad(50),roll:0,p:0,pen:false,seen:false};
   const V={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]};
   let pw=0,ph=0;
@@ -77,10 +77,10 @@
     // Mini iPad with the real viewport's aspect ratio; long side = 1 unit (~250 mm on an 11" iPad).
     const aspect=innerWidth/innerHeight,tw=aspect>=1?1:aspect,th=aspect>=1?1/aspect:1;
     const L=.66,R=.018; // Pencil length and radius in the same units (166 mm, 9 mm wide).
-    const el=rad(50),dist=2.6,T=[0,-.04,.2];
+    const el=rad(90),dist=2.4,T=[0,0,0];
     const cam=V.add(T,[0,dist*Math.cos(el),dist*Math.sin(el)]);
     const fwd=[0,-Math.cos(el),-Math.sin(el)],down=[0,Math.sin(el),-Math.cos(el)];
-    const f=Math.min(w*1.5,h*2),cx=w/2,cy=h*.5;
+    const f=Math.min(w*.52/tw,h*.46/th)*dist,cx=w/2,cy=h*.47;
     const P=q=>{const r=V.sub(q,cam),z=V.dot(r,fwd);return{x:cx+f*r[0]/z,y:cy+f*V.dot(r,down)/z,z}};
 
     // Glass
@@ -99,9 +99,9 @@
     const tip=[0,0,0],coneEnd=V.mul(A,L*.085),cap=V.mul(A,L);
     const alpha=pose.pen?1:.45;g.globalAlpha=alpha;
 
-    // Shadow from an overhead light: the axis flattened onto the glass.
-    const s0=P(tip),s1=P([cap[0],cap[1],0]);
-    g.save();g.strokeStyle='#000';g.globalAlpha=alpha*(.35+pose.p*.25);g.lineCap='round';g.lineWidth=Math.max(2,R*2*f/s1.z);
+    // Shadow from a light up and to the top-left, so height off the glass reads as shadow offset.
+    const sh=q=>[q[0]+q[2]*.22,q[1]+q[2]*.3,0],s0=P(tip),s1=P(sh(cap));
+    g.save();g.strokeStyle='#000';g.globalAlpha=alpha*(.22+pose.p*.18);g.lineCap='round';g.lineWidth=Math.max(2,R*2*f/s1.z);
     g.shadowColor='#000';g.shadowBlur=8;g.beginPath();g.moveTo(s0.x,s0.y);g.lineTo(s1.x,s1.y);g.stroke();g.restore();
     g.globalAlpha=alpha;
 
